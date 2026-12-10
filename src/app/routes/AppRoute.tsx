@@ -4,7 +4,7 @@ import LoginPage from '../../features/auth/pages/LoginPage';
 import RegisterPage from '../../features/auth/pages/RegisterPage';
 import theme from '../../theme/theme';
 import PanelLayout from '../layouts/AdminLayout/PanelLayout';
-import ProductsPage from '../../features/admin/pages/ProductsPage';
+import ProductListPage from '../../features/admin/pages/products/ProductListPage';
 
 export default function AppRoute() {
   return (
@@ -18,7 +18,7 @@ export default function AppRoute() {
 
           {/* Panel sayfaları: Sol menülü PanelLayout içinde açılır */}
           <Route path="/panel" element={<PanelLayout />}>
-          <Route path="products" element={<ProductsPage />} />
+          <Route path="products" element={<ProductListPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
