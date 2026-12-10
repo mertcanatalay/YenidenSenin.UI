@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   MaterialReactTable,
   useMaterialReactTable,
@@ -6,36 +6,11 @@ import {
 import { Box, Button, Chip } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { ProductFormDrawer } from './ProductFormDrawer';
+import { productService } from '../services/productService';
 
-const initialProducts = [
-  {
-    id: 1,
-    name: 'Kablosuz Kulaklık Pro',
-    category: 'Elektronik',
-    price: 2499,
-    stock: 34,
-    status: 'Aktif',
-  },
-  {
-    id: 2,
-    name: 'Ergonomik Ofis Sandalyesi',
-    category: 'Ev & Yaşam',
-    price: 6850,
-    stock: 12,
-    status: 'Aktif',
-  },
-  {
-    id: 3,
-    name: 'Paslanmaz Termos 1L',
-    category: 'Mutfak',
-    price: 890,
-    stock: 0,
-    status: 'Tükendi',
-  },
-];
 
 export default function ProductListPage() {
-  const [products, setProducts] = useState(initialProducts);
+  const [products, setProducts] = useState([] as any);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const handleOpenDrawer = () => setDrawerOpen(true);
@@ -44,6 +19,21 @@ export default function ProductListPage() {
   const handleCreateProduct = (newProduct) => {
     setProducts((prev) => [newProduct, ...prev]);
   };
+
+  const handleListProduct = async () => {
+    try {
+      const productList = await productService.getAll(null);
+      //setProducts((prev) => [created, ...prev]);
+      //handleCloseDrawer();
+      setProducts(productList?.products)
+      console.log(productList)
+    } catch (err) {
+      //setErrorMessage(err.message);
+    }
+  };
+  useEffect(() => {
+    handleListProduct();
+  }, [])
 
   const columns = useMemo(
     () => [
@@ -71,6 +61,7 @@ export default function ProductListPage() {
           );
         },
       },
+      { accessorKey: 'createdDate', header: 'Oluşturma Tarihi' },
     ],
     []
   );

@@ -4,8 +4,7 @@ import LoginPage from '../../features/auth/pages/LoginPage';
 import RegisterPage from '../../features/auth/pages/RegisterPage';
 import theme from '../../theme/theme';
 import PanelLayout from '../layouts/AdminLayout/PanelLayout';
-import ProductListPage from '../../features/admin/pages/products/ProductListPage';
-
+import ProductListPage from '../../features/admin/products/pages/ProductListPage';
 export default function AppRoute() {
   return (
     <ThemeProvider theme={theme}>
