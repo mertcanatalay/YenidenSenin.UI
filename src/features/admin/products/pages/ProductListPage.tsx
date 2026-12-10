@@ -7,7 +7,7 @@ import { Box, Button, Chip } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { ProductFormDrawer } from './ProductFormDrawer';
 import { productService } from '../services/productService';
-
+import { MRT_Localization_TR } from 'material-react-table/locales/tr';
 
 export default function ProductListPage() {
   const [products, setProducts] = useState([] as any);
@@ -16,9 +16,18 @@ export default function ProductListPage() {
   const handleOpenDrawer = () => setDrawerOpen(true);
   const handleCloseDrawer = () => setDrawerOpen(false);
 
-  const handleCreateProduct = (newProduct) => {
-    setProducts((prev) => [newProduct, ...prev]);
-  };
+  // const handleCreateProduct = (newProduct) => {
+  //   setProducts((prev) => [newProduct, ...prev]);
+  // };
+  const handleCreateProduct = async (newProduct) => {
+  try {
+    const created = await productService.create(newProduct);
+    setProducts((prev) => [created, ...prev]);
+    handleCloseDrawer();
+  } catch (err) {
+    console.log(err.message);
+  }
+};
 
   const handleListProduct = async () => {
     try {
@@ -28,7 +37,7 @@ export default function ProductListPage() {
       setProducts(productList?.products)
       console.log(productList)
     } catch (err) {
-      //setErrorMessage(err.message);
+      console.log(err.message);
     }
   };
   useEffect(() => {
@@ -78,6 +87,7 @@ export default function ProductListPage() {
         borderColor: 'divider',
       },
     },
+    localization: MRT_Localization_TR
   });
 
   return (

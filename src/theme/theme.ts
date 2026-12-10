@@ -13,7 +13,7 @@ const theme = createTheme({
       dark: '#E64A19',
     },
     background: {
-      default: '#F8FAFC',
+      //default: '#F8FAFC',
       paper: '#FFFFFF',
     },
     text: {

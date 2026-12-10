@@ -26,7 +26,7 @@ import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 const drawerWidth = 240;
 
 const menuItems = [
-  { text: 'Özet', path: '/panel', icon: <DashboardOutlinedIcon /> },
+  { text: 'Özet', path: '/panel/dashboard', icon: <DashboardOutlinedIcon /> },
   { text: 'Ürünler', path: '/panel/products', icon: <Inventory2OutlinedIcon /> },
   { text: 'Siparişler', path: '/panel/orders', icon: <ShoppingCartOutlinedIcon /> },
   { text: 'Müşteriler', path: '/panel/customers', icon: <PeopleOutlineOutlinedIcon /> },
