@@ -3,12 +3,12 @@ import { createTheme } from '@mui/material/styles';
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#1E293B', // Güven veren koyu lacivert-antrasit
+      main: '#1E293B',
       light: '#334155',
       dark: '#0F172A',
     },
     secondary: {
-      main: '#FF5722', // E-ticaret aksiyon rengi (Sepet/Alışveriş turuncusu)
+      main: '#FF5722',
       light: '#FF8A65',
       dark: '#E64A19',
     },
@@ -16,11 +16,15 @@ const theme = createTheme({
       default: '#F8FAFC',
       paper: '#FFFFFF',
     },
+    text: {
+      primary: '#0F172A',
+      secondary: '#64748B',
+    },
   },
   typography: {
     fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
     button: {
-      textTransform: 'none', // Butonlarda tüm harflerin büyük olmasını engeller
+      textTransform: 'none',
       fontWeight: 600,
     },
   },
@@ -31,11 +35,22 @@ const theme = createTheme({
     MuiButton: {
       styleOverrides: {
         root: {
-          padding: '10px 20px',
           boxShadow: 'none',
           '&:hover': {
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+            boxShadow: 'none',
           },
+        },
+      },
+    },
+    MuiTextField: {
+      defaultProps: {
+        variant: 'outlined',
+      },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          backgroundColor: '#FFFFFF',
         },
       },
     },

@@ -1,25 +1,26 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router';
 import { ThemeProvider, CssBaseline } from '@mui/material';
-import theme from '../layouts/AuthLayout/theme';
-import LoginPage from '../../features/auth/api/pages/LoginPage';
-import RegisterPage from '../../features/auth/api/pages/RegisterPage';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import LoginPage from '../../features/auth/pages/LoginPage';
+import RegisterPage from '../../features/auth/pages/RegisterPage';
+import theme from '../../theme/theme';
+import PanelLayout from '../layouts/AdminLayout/PanelLayout';
+import ProductsPage from '../../features/admin/pages/ProductsPage';
 
-export default function App() {
+export default function AppRoute() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <BrowserRouter>
         <Routes>
-          {/* Ana Sayfa ve Mağaza Rotaları */}
-          {/* <Route path="/" element={<HomePage />} /> */}
           <Route path="/" element={<Navigate to="/login" replace />} />
-
-          {/* Auth Rotaları (Navbar/Footer olmadan tam ekran) */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
 
-          {/* Tanımsız rotaları ana sayfaya yönlendir */}
+          {/* Panel sayfaları: Sol menülü PanelLayout içinde açılır */}
+          <Route path="/panel" element={<PanelLayout />}>
+          <Route path="products" element={<ProductsPage />} />
+          </Route>
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

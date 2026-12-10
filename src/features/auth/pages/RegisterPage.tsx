@@ -1,29 +1,26 @@
-// src/pages/RegisterPage.jsx
-// @ts-nocheck
-import React, { useState } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router';
 import {
+  Alert,
   Box,
   Button,
   Checkbox,
   FormControlLabel,
-  Grid,
-  IconButton,
-  InputAdornment,
   Link,
   Stack,
   TextField,
   Typography,
-  Alert,
 } from '@mui/material';
-import Visibility from '@mui/icons-material/Visibility';
-import VisibilityOff from '@mui/icons-material/VisibilityOff';
-import AuthLayout from '../../../../app/layouts/AuthLayout/AuthLayout';
+import AuthLayout from '../../../app/layouts/AuthLayout/AuthLayout';
+import PasswordField from '../components/PasswordField';
+import type { RegisterFormValues } from '../types';
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function RegisterPage() {
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<RegisterFormValues>({
     firstName: '',
     lastName: '',
     email: '',
@@ -33,24 +30,28 @@ export default function RegisterPage() {
     acceptTerms: false,
     marketingConsent: false,
   });
-
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleChange = (e) => {
-    const { name, value, checked, type } = e.target;
-    setFormData((prev) => ({
-      ...prev,
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const { name, value, checked, type } = event.target;
+    setFormData((current) => ({
+      ...current,
       [name]: type === 'checkbox' ? checked : value,
     }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setError('');
 
-    if (!formData.firstName || !formData.lastName || !formData.email || !formData.password) {
+    if (!formData.firstName.trim() || !formData.lastName.trim() || !formData.email.trim() || !formData.password) {
       setError('Lütfen zorunlu alanları doldurun.');
+      return;
+    }
+
+    if (!emailPattern.test(formData.email.trim())) {
+      setError('Geçerli bir e-posta adresi girin.');
       return;
     }
 
@@ -69,114 +70,107 @@ export default function RegisterPage() {
       return;
     }
 
+    setSubmitting(true);
     try {
-      // Örn: await axios.post('/api/auth/register', formData);
+      await new Promise((resolve) => {
+        window.setTimeout(resolve, 500);
+      });
       navigate('/login');
-    } catch (err) {
+    } catch {
       setError('Kayıt sırasında bir hata oluştu.');
-      console.log(err)
+      setSubmitting(false);
     }
   };
 
   return (
     <AuthLayout
-      title="AldınAldın'a Katıl"
+      title="AldınAldın'a katıl"
       subtitle="Ücretsiz hesabını oluştur, ilk siparişine özel indirimleri hemen kullan."
     >
       <Box component="form" onSubmit={handleSubmit} noValidate>
-        {error && (
-          <Alert severity="error" sx={{ mb: 3 }}>
+        {error ? (
+          <Alert severity="error" sx={{ mb: 2.5 }}>
             {error}
           </Alert>
-        )}
+        ) : null}
 
-        <Stack spacing={2.2}>
-          <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
-              <TextField
-                fullWidth
-                label="Ad"
-                name="firstName"
-                value={formData.firstName}
-                onChange={handleChange}
-                required
-              />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField
-                fullWidth
-                label="Soyad"
-                name="lastName"
-                value={formData.lastName}
-                onChange={handleChange}
-                required
-              />
-            </Grid>
-          </Grid>
+        <Stack spacing={2}>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <TextField
+              fullWidth
+              label="Ad"
+              name="firstName"
+              value={formData.firstName}
+              onChange={handleChange}
+              autoComplete="given-name"
+              required
+            />
+            <TextField
+              fullWidth
+              label="Soyad"
+              name="lastName"
+              value={formData.lastName}
+              onChange={handleChange}
+              autoComplete="family-name"
+              required
+            />
+          </Stack>
 
           <TextField
             fullWidth
-            label="E-posta Adresi"
+            label="E-posta adresi"
             name="email"
             type="email"
             placeholder="ornek@aldinaldin.com"
             value={formData.email}
             onChange={handleChange}
+            autoComplete="email"
             required
           />
 
           <TextField
             fullWidth
-            label="Telefon Numarası (İsteğe Bağlı)"
+            label="Telefon numarası"
             name="phone"
             type="tel"
             placeholder="05XX XXX XX XX"
             value={formData.phone}
             onChange={handleChange}
+            autoComplete="tel"
+            helperText="İsteğe bağlı"
           />
 
-          <TextField
-            fullWidth
+          <PasswordField
             label="Şifre"
             name="password"
-            type={showPassword ? 'text' : 'password'}
             value={formData.password}
             onChange={handleChange}
+            autoComplete="new-password"
             helperText="En az 6 karakter olmalıdır."
-            required
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton onClick={() => setShowPassword((prev) => !prev)} edge="end">
-                    {showPassword ? <VisibilityOff /> : <Visibility />}
-                  </IconButton>
-                </InputAdornment>
-              ),
-            }}
           />
 
-          <TextField
-            fullWidth
-            label="Şifre Tekrar"
+          <PasswordField
+            label="Şifre tekrar"
             name="confirmPassword"
-            type={showPassword ? 'text' : 'password'}
             value={formData.confirmPassword}
             onChange={handleChange}
-            required
+            autoComplete="new-password"
           />
 
-          <Box>
+          <Stack spacing={0.5}>
             <FormControlLabel
+              sx={{ alignItems: 'flex-start', mx: 0 }}
               control={
                 <Checkbox
                   name="acceptTerms"
                   checked={formData.acceptTerms}
                   onChange={handleChange}
                   color="secondary"
+                  sx={{ pt: 0.25 }}
                 />
               }
               label={
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.5 }}>
                   <Link component={RouterLink} to="/sozlesme" color="primary" underline="always">
                     Üyelik Sözleşmesi
                   </Link>
@@ -184,27 +178,29 @@ export default function RegisterPage() {
                   <Link component={RouterLink} to="/kvkk" color="primary" underline="always">
                     KVKK Aydınlatma Metni
                   </Link>
-                  'ni okudum, onaylıyorum. *
+                  'ni okudum, onaylıyorum.
                 </Typography>
               }
             />
 
             <FormControlLabel
+              sx={{ alignItems: 'flex-start', mx: 0 }}
               control={
                 <Checkbox
                   name="marketingConsent"
                   checked={formData.marketingConsent}
                   onChange={handleChange}
                   color="secondary"
+                  sx={{ pt: 0.25 }}
                 />
               }
               label={
-                <Typography variant="caption" color="text.secondary">
-                  AldınAldın kampanya, kupon ve indirimlerinden e-posta/SMS ile haberdar olmak istiyorum.
+                <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.5 }}>
+                  Kampanya, kupon ve indirimlerden e-posta veya SMS ile haberdar olmak istiyorum.
                 </Typography>
               }
             />
-          </Box>
+          </Stack>
 
           <Button
             type="submit"
@@ -212,22 +208,17 @@ export default function RegisterPage() {
             variant="contained"
             color="secondary"
             size="large"
-            sx={{ py: 1.5, fontSize: '1rem' }}
+            loading={submitting}
+            sx={{ py: 1.4, fontSize: '1rem', borderRadius: 2 }}
           >
-            Üye Ol
+            Üye ol
           </Button>
         </Stack>
 
         <Typography variant="body2" align="center" sx={{ mt: 3 }} color="text.secondary">
           Zaten hesabınız var mı?{' '}
-          <Link
-            component={RouterLink}
-            to="/login"
-            underline="hover"
-            fontWeight={700}
-            color="secondary.main"
-          >
-            Giriş Yap
+          <Link component={RouterLink} to="/login" underline="hover" color="secondary.main" sx={{ fontWeight: 700 }}>
+            Giriş yap
           </Link>
         </Typography>
       </Box>
